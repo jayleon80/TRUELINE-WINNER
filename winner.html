@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrueLine Random Winner Selector</title>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #101020, #050510);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    h1 {
+      font-size: 2em;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #00f2ff;
+    }
+    button {
+      background: linear-gradient(90deg, #00f2ff, #00ff88);
+      border: none;
+      border-radius: 8px;
+      padding: 12px 25px;
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #121222;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 15px #00f2ff;
+      margin: 5px;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px #00ff88;
+    }
+    #displayBox {
+      width: 360px;
+      height: 120px;
+      background: #14142a;
+      border: 3px solid #00f2ff;
+      border-radius: 15px;
+      box-shadow: 0 0 25px #00f2ff66;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 30px;
+      transition: all 0.3s ease-in-out;
+    }
+    #winnerDisplay {
+      font-size: 2.3em;
+      font-weight: bold;
+      text-shadow: 0 0 15px #00ff88;
+      text-align: center;
+      color: #00f2ff;
+    }
+    footer {
+      position: absolute;
+      bottom: 10px;
+      font-size: 0.9em;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 TrueLine Random Winner Selector</h1>
+
+  <div>
+    <button id="startBtn">Start Draw</button>
+    <button id="saveBtn" disabled>Save Winner</button>
+  </div>
+
+  <div id="displayBox">
+    <div id="winnerDisplay">Waiting for draw...</div>
+  </div>
+
+  <!-- Sound effects -->
+  <audio id="spinSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+  <audio id="winSound" src="https://actions.google.com/sounds/v1/crowds/applause.ogg"></audio>
+
+  <footer>Powered by TrueLine Investment Systems</footer>
+
+  <script>
+    // ======= EDIT YOUR NUMBERS HERE =======
+    let phoneNumbers = [
+      "0701234567", "0759876543", "0784567890",
+      "0712345678", "0723456789", "0798765432",
+      "0734567890", "0745678901", "0765432109",
+      "0776543210","0763939418","0703590278","0770788541"
+    ];
+    // ======= END EDIT NUMBERS =======
+
+    phoneNumbers.sort(); // Sort the numbers automatically
+
+    let lastWinner = null;
+    const spinSound = document.getElementById("spinSound");
+    const winSound = document.getElementById("winSound");
+
+    document.getElementById("startBtn").addEventListener("click", function() {
+      if (phoneNumbers.length === 0) {
+        alert("No phone numbers defined!");
+        return;
+      }
+
+      const display = document.getElementById("winnerDisplay");
+      const box = document.getElementById("displayBox");
+      display.textContent = "Drawing...";
+      display.style.color = "#00f2ff";
+      box.style.boxShadow = "0 0 25px #00f2ff";
+      document.getElementById("saveBtn").disabled = true;
+
+      let count = 0;
+      spinSound.loop = true;
+      spinSound.play();
+
+      const spin = setInterval(() => {
+        const randomNum = phoneNumbers[Math.floor(Math.random() * phoneNumbers.length)];
+        display.textContent = randomNum;
+        count++;
+        if (count > 35) {
+          clearInterval(spin);
+          spinSound.pause();
+          spinSound.currentTime = 0;
+
+          lastWinner = phoneNumbers[Math.floor(Math.random() * phoneNumbers.length)];
+          display.textContent = `🎉 Winner: ${lastWinner}`;
+          display.style.color = "#00ff88";
+          box.style.boxShadow = "0 0 35px #00ff88";
+          winSound.play();
+          document.getElementById("saveBtn").disabled = false;
+        }
+      }, 100);
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", function() {
+      if (!lastWinner) {
+        alert("No winner selected yet!");
+        return;
+      }
+      const blob = new Blob([`Winner: ${lastWinner}\nDate: ${new Date().toLocaleString()}`], {
+        type: "text/plain",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "winner.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
